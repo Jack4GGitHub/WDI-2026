@@ -12,19 +12,17 @@ int main(void) {
     int wybor;
     int nowa_wartosc;
     char bufor[64];
+    int *ptr;
+    int *koniec;
 
     srand((unsigned int)time(NULL));
 
-    for (zbior = 0; zbior < 3; zbior++) {
-        for (zestaw = 0; zestaw < 3; zestaw++) {
-            for (kostka = 0; kostka < 3; kostka++) {
-                for (warstwa = 0; warstwa < 3; warstwa++) {
-                    for (wiersz = 0; wiersz < 3; wiersz++) {
-                        tablica[zbior][zestaw][kostka][warstwa][wiersz] = rand() % 10;
-                    }
-                }
-            }
-        }
+    ptr = &tablica[0][0][0][0][0];
+    koniec = ptr + 243;
+
+    while (ptr < koniec) {
+        *ptr = rand() % 10;
+        ptr++;
     }
 
     wybor = 0;
@@ -75,13 +73,15 @@ int main(void) {
                 kostka >= 1 && kostka <= 3 &&
                 warstwa >= 1 && warstwa <= 3) {
 
+                int *w_ptr = &tablica[zbior - 1][zestaw - 1][kostka - 1][warstwa - 1][0];
+
                 printf("\nZawartosc [Zbior %d -> Zestaw %d -> Kostka %d -> Warstwa %d]:\n",
                        zbior, zestaw, kostka, warstwa);
 
-                for (wiersz = 0; wiersz < 3; wiersz++) {
-                    printf("| Wiersz %d: %d |\n",
-                           wiersz + 1,
-                           tablica[zbior - 1][zestaw - 1][kostka - 1][warstwa - 1][wiersz]);
+                wiersz = 0;
+                while (wiersz < 3) {
+                    printf("| Wiersz %d: %d |\n", wiersz + 1, *(w_ptr + wiersz));
+                    wiersz++;
                 }
             } else {
                 printf("Blad: Wszystkie wspolrzedne musza byc z zakresu od 1 do 3!\n");
@@ -124,8 +124,9 @@ int main(void) {
                 warstwa >= 1 && warstwa <= 3 &&
                 wiersz >= 1 && wiersz <= 3) {
 
-                printf("Obecna wartosc w tym miejscu: %d\n",
-                       tablica[zbior - 1][zestaw - 1][kostka - 1][warstwa - 1][wiersz - 1]);
+                int *cel = &tablica[zbior - 1][zestaw - 1][kostka - 1][warstwa - 1][wiersz - 1];
+
+                printf("Obecna wartosc w tym miejscu: %d\n", *cel);
                 printf("Podaj nowa wartosc calkowita: ");
 
                 if (fgets(bufor, 64, stdin) == NULL || sscanf(bufor, "%d", &nowa_wartosc) != 1) {
@@ -133,7 +134,7 @@ int main(void) {
                     continue;
                 }
 
-                tablica[zbior - 1][zestaw - 1][kostka - 1][warstwa - 1][wiersz - 1] = nowa_wartosc;
+                *cel = nowa_wartosc;
                 printf("Zaktualizowano wartosc pomyslnie!\n");
             } else {
                 printf("Blad: Wszystkie wspolrzedne musza byc z zakresu od 1 do 3!\n");
